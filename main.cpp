@@ -71,12 +71,8 @@ int main() {
                 std::cout << "Индекс для вставки: ";
                 std::cin >> idx;
                 Item *p = new Item();
-                if (list.Insert(p, idx) == 0) {
-                    std::cout << "Элемент вставлен.\n";
-                } else {
-                    std::cout << "Ошибка вставки.\n";
-                    delete p;
-                }
+                list.Insert(p, idx);
+                std::cout << "Команда вставки выполнена.\n";
                 break;
             }
             case 4: {

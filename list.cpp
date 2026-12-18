@@ -92,9 +92,9 @@ int List::GetIndex(const Item *item) const {
     return -1;
 }
 
-int List::Insert(Item *item, int n) {
-    if (item == nullptr) return -1;
-    if (item->owner != nullptr) return -1;
+void List::Insert(Item *item, int n) {
+    if (item == nullptr) return;
+    if (item->owner != nullptr) return;
 
     Item *old_item = GetItem(n);
     if (old_item != nullptr) {
@@ -113,5 +113,4 @@ int List::Insert(Item *item, int n) {
     } else {
         Add(item);
     }
-    return 0;
 }

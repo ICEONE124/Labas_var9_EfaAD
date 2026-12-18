@@ -36,7 +36,7 @@ public:
     int Count() const;
     void Clear();
     int GetIndex(const Item *item) const;
-    int Insert(Item *item, int n);
+    void Insert(Item *item, int n);
 };
 
 #endif
