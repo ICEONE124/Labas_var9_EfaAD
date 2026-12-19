@@ -1,6 +1,6 @@
 [Project]
-filename=Project2.dev
-name=Project2
+filename=Project5.dev
+name=Project
 Type=1
 Ver=2
 ObjFiles=
@@ -12,7 +12,7 @@ MakeIncludes=
 Compiler=
 CppCompiler=
 Linker=
-IsCpp=0
+IsCpp=1
 Icon=
 ExeOutput=
 ObjectOutput=
@@ -51,8 +51,8 @@ AutoIncBuildNr=0
 SyncProduct=1
 
 [Unit1]
-FileName=main.c
-CompileCpp=0
+FileName=list.cpp
+CompileCpp=1
 Folder=
 Compile=1
 Link=1
@@ -61,8 +61,8 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit2]
-FileName=list.c
-CompileCpp=0
+FileName=list.h
+CompileCpp=1
 Folder=
 Compile=1
 Link=1
@@ -71,8 +71,8 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit3]
-FileName=list.h
-CompileCpp=0
+FileName=main.cpp
+CompileCpp=1
 Folder=
 Compile=1
 Link=1
@@ -81,8 +81,8 @@ OverrideBuildCmd=0
 BuildCmd=
 
 [Unit4]
-FileName=subj.c
-CompileCpp=0
+FileName=subj.cpp
+CompileCpp=1
 Folder=
 Compile=1
 Link=1
@@ -92,7 +92,7 @@ BuildCmd=
 
 [Unit5]
 FileName=subj.h
-CompileCpp=0
+CompileCpp=1
 Folder=
 Compile=1
 Link=1
