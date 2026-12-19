@@ -3,9 +3,7 @@
 Item::Item() : next(nullptr), prev(nullptr), owner(nullptr) {}
 
 Item::~Item() {
-    if (owner) {
-        owner->Remove(owner->GetIndex(this));
-    }
+    if (owner) owner->Remove(owner->GetIndex(this));
 }
 
 List::List() : head(nullptr), tail(nullptr) {}
@@ -66,9 +64,7 @@ Item *List::Remove(int n) {
 
 void List::Delete(int n) {
     Item *item = Remove(n);
-    if (item != nullptr) {
-        delete item;
-    }
+    if (item != nullptr) delete item;
 }
 
 int List::Count() const {
@@ -92,9 +88,9 @@ int List::GetIndex(const Item *item) const {
     return -1;
 }
 
-void List::Insert(Item *item, int n) {
-    if (item == nullptr) return;
-    if (item->owner != nullptr) return;
+int List::Insert(Item *item, int n) {
+    if (item == nullptr) return -1;
+    if (item->owner != nullptr) return -1;
 
     Item *old_item = GetItem(n);
     if (old_item != nullptr) {
@@ -113,4 +109,5 @@ void List::Insert(Item *item, int n) {
     } else {
         Add(item);
     }
+    return 0;
 }

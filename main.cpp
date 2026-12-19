@@ -1,23 +1,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "list.h"
+#include "subj.h"
 
-class DebugList : public List {
+class DebugList : public SubjList {
 public:
-    void Print() {
-        std::cout << "List: " << this 
-                  << ", Head: " << Head() 
-                  << ", Tail: " << Tail() << "\n";
-        std::cout << "#\titem\t\tprev\t\tnext\n";
-        Item *p = Head();
-        for (int n = 0; p != nullptr; p = p->Next(), n++) {
-            std::cout << n << "\t" << p 
-                      << "\t" << p->Prev() 
-                      << "\t" << p->Next() << "\n";
-        }
-    }
-
     int DoMenu(const std::vector<std::string>& s) {
         for (size_t i = 1; i < s.size(); i++) {
             std::cout << i << " - " << s[i] << "\n";
@@ -36,15 +23,14 @@ public:
 
 int main() {
     system("chcp 65001 > nul");
-    
+
     std::vector<std::string> Menu = {
-        "Неизвестная команда", 
-        "Добавить элемент в конец", 
-        "Вывести список", 
-        "Вставить элемент по индексу",
-        "Удалить элемент по индексу",
-        "Получить индекс элемента",
-        "Очистить список",
+        "Неизвестная команда",
+        "Добавить элемент",
+        "Вывести список",
+        "Сортировать по размеру",
+        "Найти число",
+        "Арифметическая операция",
         "Выйти"
     };
 
@@ -58,48 +44,45 @@ int main() {
                 std::cout << "Неизвестная команда\n";
                 break;
             case 1: {
-                Item *p = new Item();
-                list.Add(p);
-                std::cout << "Элемент добавлен в конец.\n";
+                std::cout << "Тип:\n1 - Скаляр\n2 - Вектор-строка\n3 - Вектор-столбец\n4 - Матрица\n-> ";
+                int typeKey;
+                std::cin >> typeKey;
+                const auto t = static_cast<TypeObjects>(typeKey);
+
+                Base *p = Base::Create(t);
+                if (p) {
+                    p->Input();
+                    list.Add(p);
+                } else {
+                    std::cout << "Ошибка создания элемента.\n";
+                }
                 break;
             }
             case 2:
                 list.Print();
                 break;
-            case 3: {
-                int idx;
-                std::cout << "Индекс для вставки: ";
-                std::cin >> idx;
-                Item *p = new Item();
-                list.Insert(p, idx);
-                std::cout << "Команда вставки выполнена.\n";
+            case 3:
+                list.SortBySize();
                 break;
-            }
             case 4: {
-                int idx;
-                std::cout << "Индекс для удаления: ";
-                std::cin >> idx;
-                list.Delete(idx);
-                std::cout << "Элемент удален.\n";
+                double number;
+                std::cout << "Число для поиска: ";
+                std::cin >> number;
+                list.SearchNumber(number);
                 break;
             }
             case 5: {
-                int idx;
-                std::cout << "Индекс элемента: ";
-                std::cin >> idx;
-                Item *p = list.GetItem(idx);
-                if (p) {
-                    std::cout << "Индекс в списке: " << list.GetIndex(p) << "\n";
-                } else {
-                    std::cout << "Элемент не найден.\n";
-                }
+                if (list.Count() < 2) { std::cout << "Нужно минимум 2 элемента.\n"; break; }
+                int idx1, idx2, opKey;
+                std::cout << "Индексы (с 0): ";
+                std::cin >> idx1 >> idx2;
+                std::cout << "Операция:\n1 - +\n2 - -\n3 - *\n4 - /\n-> ";
+                std::cin >> opKey;
+                const auto op = static_cast<ArithmeticOperations>(opKey);
+                list.Math(idx1, idx2, op);
                 break;
             }
             case 6:
-                list.Clear();
-                std::cout << "Список очищен.\n";
-                break;
-            case 7:
                 stop = 0;
                 break;
         }
