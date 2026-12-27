@@ -21,23 +21,21 @@ enum ArithmeticOperations {
 };
 
 class Base : public Item {
-protected:
-    TypeObjects type;
 public:
-    Base(TypeObjects t) : type(t) {}
+    Base() {}
     virtual ~Base() {}
 
-    TypeObjects Type() const { return type; }
+    virtual TypeObjects Type() const = 0;
 
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    virtual void Input() = 0;
+    virtual void Print() = 0;
+    virtual int GetSize() const = 0;
+    virtual bool HasNumber(double number) const = 0;
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    virtual Base* Plus(const Base* b) = 0;
+    virtual Base* Minus(const Base* b) = 0;
+    virtual Base* Mult(const Base* b) = 0;
+    virtual Base* Div(const Base* b) = 0;
 
     static Base* Create(TypeObjects type);
 };
@@ -46,15 +44,17 @@ class Scalar : public Base {
     double data;
 public:
     Scalar();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeScalar; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base* b) override;
+    Base* Minus(const Base* b) override;
+    Base* Mult(const Base* b) override;
+    Base* Div(const Base* b) override;
 
     double Data() const { return data; }
     void SetData(double v) { data = v; }
@@ -64,15 +64,17 @@ class RowVector : public Base {
     std::vector<double> data;
 public:
     RowVector();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeRowVector; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base* b) override;
+    Base* Minus(const Base* b) override;
+    Base* Mult(const Base* b) override;
+    Base* Div(const Base* b) override;
 
     int Cols() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -84,15 +86,17 @@ class ColVector : public Base {
     std::vector<double> data;
 public:
     ColVector();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeColVector; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base* b) override;
+    Base* Minus(const Base* b) override;
+    Base* Mult(const Base* b) override;
+    Base* Div(const Base* b) override;
 
     int Rows() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -105,15 +109,17 @@ class Matrix : public Base {
     std::vector<std::vector<double>> data;
 public:
     Matrix();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeMatrix; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base* b) override;
+    Base* Minus(const Base* b) override;
+    Base* Mult(const Base* b) override;
+    Base* Div(const Base* b) override;
 
     int Rows() const { return rows; }
     int Cols() const { return cols; }

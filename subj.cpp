@@ -4,7 +4,7 @@
 
 #define EPS 1e-9
 
-Scalar::Scalar() : Base(TypeScalar), data(0.0) {}
+Scalar::Scalar() : Base(), data(0.0) {}
 
 void Scalar::Input() {
     std::cout << "Введите значение скаляра: ";
@@ -84,7 +84,7 @@ Base* Scalar::Div(const Base* b) {
     return nullptr;
 }
 
-RowVector::RowVector() : Base(TypeRowVector) {}
+RowVector::RowVector() : Base() {}
 
 void RowVector::Input() {
     int c;
@@ -160,7 +160,7 @@ Base* RowVector::Mult(const Base* b) {
 
 Base* RowVector::Div(const Base* b) { return nullptr; }
 
-ColVector::ColVector() : Base(TypeColVector) {}
+ColVector::ColVector() : Base() {}
 
 void ColVector::Input() {
     int r;
@@ -236,7 +236,7 @@ Base* ColVector::Mult(const Base* b) {
 
 Base* ColVector::Div(const Base* b) { return nullptr; }
 
-Matrix::Matrix() : Base(TypeMatrix), rows(0), cols(0) {}
+Matrix::Matrix() : Base(), rows(0), cols(0) {}
 
 void Matrix::Input() {
     do {
@@ -333,86 +333,6 @@ Base* Matrix::Div(const Base* b) {
         return res;
     }
     return nullptr;
-}
-
-void Base::Input() {
-    switch (type) {
-        case TypeScalar:    static_cast<Scalar*>(this)->Input(); break;
-        case TypeRowVector: static_cast<RowVector*>(this)->Input(); break;
-        case TypeColVector: static_cast<ColVector*>(this)->Input(); break;
-        case TypeMatrix:    static_cast<Matrix*>(this)->Input(); break;
-        default: break;
-    }
-}
-
-void Base::Print() {
-    switch (type) {
-        case TypeScalar:    static_cast<Scalar*>(this)->Print(); break;
-        case TypeRowVector: static_cast<RowVector*>(this)->Print(); break;
-        case TypeColVector: static_cast<ColVector*>(this)->Print(); break;
-        case TypeMatrix:    static_cast<Matrix*>(this)->Print(); break;
-        default: break;
-    }
-}
-
-int Base::GetSize() const {
-    switch (type) {
-        case TypeScalar:    return static_cast<const Scalar*>(this)->GetSize();
-        case TypeRowVector: return static_cast<const RowVector*>(this)->GetSize();
-        case TypeColVector: return static_cast<const ColVector*>(this)->GetSize();
-        case TypeMatrix:    return static_cast<const Matrix*>(this)->GetSize();
-        default: return 0;
-    }
-}
-
-bool Base::HasNumber(double number) const {
-    switch (type) {
-        case TypeScalar:    return static_cast<const Scalar*>(this)->HasNumber(number);
-        case TypeRowVector: return static_cast<const RowVector*>(this)->HasNumber(number);
-        case TypeColVector: return static_cast<const ColVector*>(this)->HasNumber(number);
-        case TypeMatrix:    return static_cast<const Matrix*>(this)->HasNumber(number);
-        default: return false;
-    }
-}
-
-Base* Base::Plus(const Base* b) {
-    switch (type) {
-        case TypeScalar:    return static_cast<Scalar*>(this)->Plus(b);
-        case TypeRowVector: return static_cast<RowVector*>(this)->Plus(b);
-        case TypeColVector: return static_cast<ColVector*>(this)->Plus(b);
-        case TypeMatrix:    return static_cast<Matrix*>(this)->Plus(b);
-        default: return nullptr;
-    }
-}
-
-Base* Base::Minus(const Base* b) {
-    switch (type) {
-        case TypeScalar:    return static_cast<Scalar*>(this)->Minus(b);
-        case TypeRowVector: return static_cast<RowVector*>(this)->Minus(b);
-        case TypeColVector: return static_cast<ColVector*>(this)->Minus(b);
-        case TypeMatrix:    return static_cast<Matrix*>(this)->Minus(b);
-        default: return nullptr;
-    }
-}
-
-Base* Base::Mult(const Base* b) {
-    switch (type) {
-        case TypeScalar:    return static_cast<Scalar*>(this)->Mult(b);
-        case TypeRowVector: return static_cast<RowVector*>(this)->Mult(b);
-        case TypeColVector: return static_cast<ColVector*>(this)->Mult(b);
-        case TypeMatrix:    return static_cast<Matrix*>(this)->Mult(b);
-        default: return nullptr;
-    }
-}
-
-Base* Base::Div(const Base* b) {
-    switch (type) {
-        case TypeScalar:    return static_cast<Scalar*>(this)->Div(b);
-        case TypeRowVector: return static_cast<RowVector*>(this)->Div(b);
-        case TypeColVector: return static_cast<ColVector*>(this)->Div(b);
-        case TypeMatrix:    return static_cast<Matrix*>(this)->Div(b);
-        default: return nullptr;
-    }
 }
 
 Base* Base::Create(TypeObjects type) {
