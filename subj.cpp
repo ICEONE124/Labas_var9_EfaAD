@@ -21,67 +21,70 @@ bool Scalar::HasNumber(double number) const {
     return fabs(data - number) < EPS;
 }
 
-Base* Scalar::Plus(const Base* b) {
-    if (b->Type() == TypeScalar) {
-        Scalar *res = new Scalar();
-        res->SetData(data + static_cast<const Scalar*>(b)->Data());
-        return res;
-    }
-    return nullptr;
+Base* Scalar::Plus(const Scalar& left) const
+{
+    Scalar *res = new Scalar();
+    res->SetData(left.Data() + data);
+    return res;
 }
 
-Base* Scalar::Minus(const Base* b) {
-    if (b->Type() == TypeScalar) {
-        Scalar *res = new Scalar();
-        res->SetData(data - static_cast<const Scalar*>(b)->Data());
-        return res;
-    }
-    return nullptr;
+Base* Scalar::Minus(const Scalar& left) const
+{
+    Scalar *res = new Scalar();
+    res->SetData(left.Data() - data);
+    return res;
 }
 
-Base* Scalar::Mult(const Base* b) {
-    switch (b->Type()) {
-        case TypeScalar: {
-            Scalar *res = new Scalar();
-            res->SetData(data * static_cast<const Scalar*>(b)->Data());
-            return res;
-        }
-        case TypeRowVector: {
-            const RowVector *r = static_cast<const RowVector*>(b);
-            RowVector *res = new RowVector();
-            res->Resize(r->Cols());
-            for (int i = 0; i < r->Cols(); i++) res->SetAt(i, data * r->At(i));
-            return res;
-        }
-        case TypeColVector: {
-            const ColVector *r = static_cast<const ColVector*>(b);
-            ColVector *res = new ColVector();
-            res->Resize(r->Rows());
-            for (int i = 0; i < r->Rows(); i++) res->SetAt(i, data * r->At(i));
-            return res;
-        }
-        case TypeMatrix: {
-            const Matrix *r = static_cast<const Matrix*>(b);
-            Matrix *res = new Matrix();
-            res->SetSize(r->Rows(), r->Cols());
-            for (int i = 0; i < r->Rows(); i++)
-                for (int j = 0; j < r->Cols(); j++)
-                    res->SetAt(i, j, data * r->At(i, j));
-            return res;
-        }
-        default: return nullptr;
-    }
+Base* Scalar::Mult(const Scalar& left) const
+{
+    Scalar *res = new Scalar();
+    res->SetData(left.Data() * data);
+    return res;
 }
 
-Base* Scalar::Div(const Base* b) {
-    if (b->Type() == TypeScalar) {
-        double d = static_cast<const Scalar*>(b)->Data();
-        if (fabs(d) < EPS) return nullptr;
-        Scalar *res = new Scalar();
-        res->SetData(data / d);
-        return res;
-    }
-    return nullptr;
+Base* Scalar::Mult(const RowVector& left) const
+{
+    RowVector *res = new RowVector();
+    res->Resize(left.Cols());
+    for (int i = 0; i < left.Cols(); i++) res->SetAt(i, left.At(i) * data);
+    return res;
+}
+
+Base* Scalar::Mult(const ColVector& left) const
+{
+    ColVector *res = new ColVector();
+    res->Resize(left.Rows());
+    for (int i = 0; i < left.Rows(); i++) res->SetAt(i, left.At(i) * data);
+    return res;
+}
+
+Base* Scalar::Mult(const Matrix& left) const
+{
+    Matrix *res = new Matrix();
+    res->SetSize(left.Rows(), left.Cols());
+    for (int i = 0; i < left.Rows(); i++)
+        for (int j = 0; j < left.Cols(); j++)
+            res->SetAt(i, j, left.At(i, j) * data);
+    return res;
+}
+
+Base* Scalar::Div(const Scalar& left) const
+{
+    if (fabs(data) < EPS) return nullptr;
+    Scalar *res = new Scalar();
+    res->SetData(left.Data() / data);
+    return res;
+}
+
+Base* Scalar::Div(const Matrix& left) const
+{
+    if (fabs(data) < EPS) return nullptr;
+    Matrix *res = new Matrix();
+    res->SetSize(left.Rows(), left.Cols());
+    for (int i = 0; i < left.Rows(); i++)
+        for (int j = 0; j < left.Cols(); j++)
+            res->SetAt(i, j, left.At(i, j) / data);
+    return res;
 }
 
 RowVector::RowVector() : Base() {}
@@ -112,53 +115,44 @@ bool RowVector::HasNumber(double number) const {
     return false;
 }
 
-Base* RowVector::Plus(const Base* b) {
-    if (b->Type() == TypeRowVector) {
-        const RowVector *r = static_cast<const RowVector*>(b);
-        if (Cols() != r->Cols()) return nullptr;
-        RowVector *res = new RowVector();
-        res->Resize(Cols());
-        for (int i = 0; i < Cols(); i++) res->SetAt(i, At(i) + r->At(i));
-        return res;
-    }
-    return nullptr;
+Base* RowVector::Plus(const RowVector& left) const
+{
+    if (left.Cols() != Cols()) return nullptr;
+    RowVector *res = new RowVector();
+    res->Resize(Cols());
+    for (int i = 0; i < Cols(); i++) res->SetAt(i, left.At(i) + At(i));
+    return res;
 }
 
-Base* RowVector::Minus(const Base* b) {
-    if (b->Type() == TypeRowVector) {
-        const RowVector *r = static_cast<const RowVector*>(b);
-        if (Cols() != r->Cols()) return nullptr;
-        RowVector *res = new RowVector();
-        res->Resize(Cols());
-        for (int i = 0; i < Cols(); i++) res->SetAt(i, At(i) - r->At(i));
-        return res;
-    }
-    return nullptr;
+Base* RowVector::Minus(const RowVector& left) const
+{
+    if (left.Cols() != Cols()) return nullptr;
+    RowVector *res = new RowVector();
+    res->Resize(Cols());
+    for (int i = 0; i < Cols(); i++) res->SetAt(i, left.At(i) - At(i));
+    return res;
 }
 
-Base* RowVector::Mult(const Base* b) {
-    if (b->Type() == TypeRowVector) {
-        const RowVector *r = static_cast<const RowVector*>(b);
-        if (Cols() != r->Cols()) return nullptr;
-        double s = 0.0;
-        for (int i = 0; i < Cols(); i++) s += At(i) * r->At(i);
-        Scalar *res = new Scalar();
-        res->SetData(s);
-        return res;
-    }
-    if (b->Type() == TypeColVector) {
-        const ColVector *r = static_cast<const ColVector*>(b);
-        if (Cols() != r->Rows()) return nullptr;
-        double s = 0.0;
-        for (int i = 0; i < Cols(); i++) s += At(i) * r->At(i);
-        Scalar *res = new Scalar();
-        res->SetData(s);
-        return res;
-    }
-    return nullptr;
+Base* RowVector::Mult(const RowVector& left) const
+{
+    if (left.Cols() != Cols()) return nullptr;
+    double s = 0.0;
+    for (int i = 0; i < Cols(); i++) s += left.At(i) * At(i);
+    Scalar *res = new Scalar();
+    res->SetData(s);
+    return res;
 }
 
-Base* RowVector::Div(const Base* b) { return nullptr; }
+Base* RowVector::Mult(const ColVector& left) const
+{
+    if (left.Rows() != Cols()) return nullptr;
+    Matrix *res = new Matrix();
+    res->SetSize(left.Rows(), Cols());
+    for (int i = 0; i < left.Rows(); i++)
+        for (int j = 0; j < Cols(); j++)
+            res->SetAt(i, j, At(j) * left.At(i));
+    return res;
+}
 
 ColVector::ColVector() : Base() {}
 
@@ -187,54 +181,43 @@ bool ColVector::HasNumber(double number) const {
     return false;
 }
 
-Base* ColVector::Plus(const Base* b) {
-    if (b->Type() == TypeColVector) {
-        const ColVector *r = static_cast<const ColVector*>(b);
-        if (Rows() != r->Rows()) return nullptr;
-        ColVector *res = new ColVector();
-        res->Resize(Rows());
-        for (int i = 0; i < Rows(); i++) res->SetAt(i, At(i) + r->At(i));
-        return res;
-    }
-    return nullptr;
+Base* ColVector::Plus(const ColVector& left) const
+{
+    if (left.Rows() != Rows()) return nullptr;
+    ColVector *res = new ColVector();
+    res->Resize(Rows());
+    for (int i = 0; i < Rows(); i++) res->SetAt(i, left.At(i) + At(i));
+    return res;
 }
 
-Base* ColVector::Minus(const Base* b) {
-    if (b->Type() == TypeColVector) {
-        const ColVector *r = static_cast<const ColVector*>(b);
-        if (Rows() != r->Rows()) return nullptr;
-        ColVector *res = new ColVector();
-        res->Resize(Rows());
-        for (int i = 0; i < Rows(); i++) res->SetAt(i, At(i) - r->At(i));
-        return res;
-    }
-    return nullptr;
+Base* ColVector::Minus(const ColVector& left) const
+{
+    if (left.Rows() != Rows()) return nullptr;
+    ColVector *res = new ColVector();
+    res->Resize(Rows());
+    for (int i = 0; i < Rows(); i++) res->SetAt(i, left.At(i) - At(i));
+    return res;
 }
 
-Base* ColVector::Mult(const Base* b) {
-    if (b->Type() == TypeColVector) {
-        const ColVector *r = static_cast<const ColVector*>(b);
-        if (Rows() != r->Rows()) return nullptr;
-        double s = 0.0;
-        for (int i = 0; i < Rows(); i++) s += At(i) * r->At(i);
-        Scalar *res = new Scalar();
-        res->SetData(s);
-        return res;
-    }
-    if (b->Type() == TypeRowVector) {
-        const RowVector *r = static_cast<const RowVector*>(b);
-        if (Rows() != r->Cols()) return nullptr;
-        Matrix *res = new Matrix();
-        res->SetSize(Rows(), r->Cols());
-        for (int i = 0; i < Rows(); i++)
-            for (int j = 0; j < r->Cols(); j++)
-                res->SetAt(i, j, At(i) * r->At(j));
-        return res;
-    }
-    return nullptr;
+Base* ColVector::Mult(const RowVector& left) const
+{
+    if (left.Cols() != Rows()) return nullptr;
+    double s = 0.0;
+    for (int i = 0; i < left.Cols(); i++) s += At(i) * left.At(i);
+    Scalar *res = new Scalar();
+    res->SetData(s);
+    return res;
 }
 
-Base* ColVector::Div(const Base* b) { return nullptr; }
+Base* ColVector::Mult(const ColVector& left) const
+{
+    if (left.Rows() != Rows()) return nullptr;
+    double s = 0.0;
+    for (int i = 0; i < Rows(); i++) s += left.At(i) * At(i);
+    Scalar *res = new Scalar();
+    res->SetData(s);
+    return res;
+}
 
 Matrix::Matrix() : Base(), rows(0), cols(0) {}
 
@@ -267,72 +250,45 @@ bool Matrix::HasNumber(double number) const {
     return false;
 }
 
-Base* Matrix::Plus(const Base* b) {
-    if (b->Type() == TypeMatrix) {
-        const Matrix *r = static_cast<const Matrix*>(b);
-        if (rows != r->Rows() || cols != r->Cols()) return nullptr;
-        Matrix *res = new Matrix();
-        res->SetSize(rows, cols);
-        for (int i = 0; i < rows; i++)
-            for (int j = 0; j < cols; j++)
-                res->SetAt(i, j, At(i, j) + r->At(i, j));
-        return res;
-    }
-    return nullptr;
+Base* Matrix::Plus(const Matrix& left) const
+{
+    if (left.Rows() != rows || left.Cols() != cols) return nullptr;
+    Matrix *res = new Matrix();
+    res->SetSize(rows, cols);
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++)
+            res->SetAt(i, j, left.At(i, j) + At(i, j));
+    return res;
 }
 
-Base* Matrix::Minus(const Base* b) {
-    if (b->Type() == TypeMatrix) {
-        const Matrix *r = static_cast<const Matrix*>(b);
-        if (rows != r->Rows() || cols != r->Cols()) return nullptr;
-        Matrix *res = new Matrix();
-        res->SetSize(rows, cols);
-        for (int i = 0; i < rows; i++)
-            for (int j = 0; j < cols; j++)
-                res->SetAt(i, j, At(i, j) - r->At(i, j));
-        return res;
-    }
-    return nullptr;
+Base* Matrix::Minus(const Matrix& left) const
+{
+    if (left.Rows() != rows || left.Cols() != cols) return nullptr;
+    Matrix *res = new Matrix();
+    res->SetSize(rows, cols);
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++)
+            res->SetAt(i, j, left.At(i, j) - At(i, j));
+    return res;
 }
 
-Base* Matrix::Mult(const Base* b) {
-    if (b->Type() == TypeScalar) {
-        double s = static_cast<const Scalar*>(b)->Data();
-        Matrix *res = new Matrix();
-        res->SetSize(rows, cols);
-        for (int i = 0; i < rows; i++)
-            for (int j = 0; j < cols; j++)
-                res->SetAt(i, j, At(i, j) * s);
-        return res;
-    }
-    if (b->Type() == TypeMatrix) {
-        const Matrix *r = static_cast<const Matrix*>(b);
-        if (cols != r->Rows()) return nullptr;
-        Matrix *res = new Matrix();
-        res->SetSize(rows, r->Cols());
-        for (int i = 0; i < rows; i++)
-            for (int j = 0; j < r->Cols(); j++) {
-                double s = 0.0;
-                for (int k = 0; k < cols; k++) s += At(i, k) * r->At(k, j);
-                res->SetAt(i, j, s);
-            }
-        return res;
-    }
-    return nullptr;
+Base* Matrix::Mult(const Scalar& left) const
+{
+    return left.Base::Mult(*this);
 }
 
-Base* Matrix::Div(const Base* b) {
-    if (b->Type() == TypeScalar) {
-        double d = static_cast<const Scalar*>(b)->Data();
-        if (fabs(d) < EPS) return nullptr;
-        Matrix *res = new Matrix();
-        res->SetSize(rows, cols);
-        for (int i = 0; i < rows; i++)
-            for (int j = 0; j < cols; j++)
-                res->SetAt(i, j, At(i, j) / d);
-        return res;
-    }
-    return nullptr;
+Base* Matrix::Mult(const Matrix& left) const
+{
+    if (left.Rows() != cols) return nullptr;
+    Matrix *res = new Matrix();
+    res->SetSize(left.Rows(), cols);
+    for (int i = 0; i < left.Rows(); i++)
+        for (int j = 0; j < cols; j++) {
+            double s = 0.0;
+            for (int k = 0; k < cols; k++) s += left.At(i, k) * At(k, j);
+            res->SetAt(i, j, s);
+        }
+    return res;
 }
 
 Base* Base::Create(TypeObjects type) {
@@ -392,10 +348,10 @@ void SubjList::Math(int idx1, int idx2, ArithmeticOperations op) {
 
     Base *res = nullptr;
     switch (op) {
-        case OpPlus:     res = b1->Plus(b2);  break;
-        case OpMinus:    res = b1->Minus(b2); break;
-        case OpMultiply: res = b1->Mult(b2);  break;
-        case OpDivide:   res = b1->Div(b2);   break;
+        case OpPlus:     res = b1->Plus(*b2);  break;
+        case OpMinus:    res = b1->Minus(*b2); break;
+        case OpMultiply: res = b1->Mult(*b2);  break;
+        case OpDivide:   res = b1->Div(*b2);   break;
         default: break;
     }
 
