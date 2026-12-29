@@ -1,48 +1,20 @@
 #include <iostream>
-<<<<<<< Updated upstream
-#include <string>
-#include <vector>
-=======
 #include <cmath>
->>>>>>> Stashed changes
 #include "subj.h"
 
-class DebugList : public SubjList {
-public:
-    int DoMenu(const std::vector<std::string>& s) {
-        for (size_t i = 1; i < s.size(); i++) {
-            std::cout << i << " - " << s[i] << "\n";
-        }
-        std::cout << "-> ";
-        int i;
-        while (!(std::cin >> i)) {
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-            std::cout << "Ошибка ввода.\n-> ";
-        }
-        if (i < 1 || i >= (int)s.size()) return 0;
-        return i;
-    }
-};
+#define EPS 1e-9
 
-int main() {
-    system("chcp 65001 > nul");
+Scalar::Scalar() : Base(), data(0.0) {}
 
-    std::vector<std::string> Menu = {
-        "Неизвестная команда",
-        "Добавить элемент",
-        "Вывести список",
-        "Сортировать по размеру",
-        "Найти число",
-        "Арифметическая операция",
-        "Выйти"
-    };
+void Scalar::Input() {
+    std::cout << "Введите значение скаляра: ";
+    std::cin >> data;
+}
 
-    DebugList list;
-    int stop = 1;
+void Scalar::Print() const {
+    std::cout << "[Скаляр]:\n" << data << "\n";
+}
 
-<<<<<<< Updated upstream
-=======
 int Scalar::GetSize() const { return 1; }
 
 bool Scalar::HasNumber(double number) const {
@@ -131,58 +103,11 @@ RowVector::RowVector() : Base() {}
 
 void RowVector::Input() {
     int c;
->>>>>>> Stashed changes
     do {
-        int key = list.DoMenu(Menu);
-        switch (key) {
-            case 0:
-                std::cout << "Неизвестная команда\n";
-                break;
-            case 1: {
-                std::cout << "Тип:\n1 - Скаляр\n2 - Вектор-строка\n3 - Вектор-столбец\n4 - Матрица\n-> ";
-                int typeKey;
-                std::cin >> typeKey;
-                const auto t = static_cast<TypeObjects>(typeKey);
+        std::cout << "Введите длину вектор-строки (> 0): ";
+        std::cin >> c;
+    } while (c <= 0);
 
-<<<<<<< Updated upstream
-                Base *p = Base::Create(t);
-                if (p) {
-                    p->Input();
-                    list.Add(p);
-                } else {
-                    std::cout << "Ошибка создания элемента.\n";
-                }
-                break;
-            }
-            case 2:
-                list.Print();
-                break;
-            case 3:
-                list.SortBySize();
-                break;
-            case 4: {
-                double number;
-                std::cout << "Число для поиска: ";
-                std::cin >> number;
-                list.SearchNumber(number);
-                break;
-            }
-            case 5: {
-                if (list.Count() < 2) { std::cout << "Нужно минимум 2 элемента.\n"; break; }
-                int idx1, idx2, opKey;
-                std::cout << "Индексы (с 0): ";
-                std::cin >> idx1 >> idx2;
-                std::cout << "Операция:\n1 - +\n2 - -\n3 - *\n4 - /\n-> ";
-                std::cin >> opKey;
-                const auto op = static_cast<ArithmeticOperations>(opKey);
-                list.Math(idx1, idx2, op);
-                break;
-            }
-            case 6:
-                stop = 0;
-                break;
-        }
-=======
     data.resize(c);
     std::cout << "Введите " << c << " элементов: ";
     for (int j = 0; j < c; j++) std::cin >> data[j];
@@ -340,14 +265,10 @@ void Matrix::Print() const {
     std::cout << "[Матрица]:\n";
     for (int i = 0; i < rows; i++) {
         for (int j = 0; j < cols; j++) std::cout << data[i][j] << " ";
->>>>>>> Stashed changes
         std::cout << "\n";
-    } while (stop);
+    }
+}
 
-<<<<<<< Updated upstream
-    system("pause");
-    return 0;
-=======
 int Matrix::GetSize() const { return rows * cols; }
 
 bool Matrix::HasNumber(double number) const {
@@ -484,5 +405,4 @@ void SubjList::Math(int idx1, int idx2, ArithmeticOperations op) {
     } else {
         std::cout << "Операция невозможна для этих типов.\n";
     }
->>>>>>> Stashed changes
 }
