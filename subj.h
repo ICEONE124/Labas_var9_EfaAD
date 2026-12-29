@@ -26,6 +26,34 @@ class ColVector;
 class Matrix;
 
 class Base : public Item {
+<<<<<<< Updated upstream
+=======
+    friend class Scalar;
+    friend class RowVector;
+    friend class ColVector;
+    friend class Matrix;
+protected:
+    virtual Base* Plus(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Minus(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Mult(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Div(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const Matrix& left) const { (void)left; return nullptr; }
+
+>>>>>>> Stashed changes
 public:
     Base() {}
     virtual ~Base() {}
@@ -38,6 +66,7 @@ public:
     virtual bool HasNumber(double number) const = 0;
 
     virtual Base* Plus(const Base& right) const = 0;
+<<<<<<< Updated upstream
     virtual Base* Plus(const Scalar& left) const { return nullptr; }
     virtual Base* Plus(const RowVector& left) const { return nullptr; }
     virtual Base* Plus(const ColVector& left) const { return nullptr; }
@@ -60,12 +89,37 @@ public:
     virtual Base* Div(const RowVector& left) const { return nullptr; }
     virtual Base* Div(const ColVector& left) const { return nullptr; }
     virtual Base* Div(const Matrix& left) const { return nullptr; }
+=======
+    virtual Base* Minus(const Base& right) const = 0;
+    virtual Base* Mult(const Base& right) const = 0;
+    virtual Base* Div(const Base& right) const = 0;
+>>>>>>> Stashed changes
 
     static Base* Create(TypeObjects type);
 };
 
 class Scalar : public Base {
     double data;
+<<<<<<< Updated upstream
+=======
+    friend class RowVector;
+    friend class ColVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const Scalar& left) const override;
+    Base* Minus(const Scalar& left) const override;
+
+    Base* Mult(const Scalar& left) const override;
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
+    Base* Div(const Scalar& left) const override;
+    Base* Div(const RowVector& left) const override;
+    Base* Div(const ColVector& left) const override;
+    Base* Div(const Matrix& left) const override;
+
+>>>>>>> Stashed changes
 public:
     using Base::Plus;
     using Base::Minus;
@@ -80,6 +134,7 @@ public:
     int GetSize() const override;
     bool HasNumber(double number) const override;
 
+<<<<<<< Updated upstream
     Base* Plus(const Base& right) const override;
     Base* Plus(const Scalar& left) const override;
 
@@ -93,6 +148,12 @@ public:
     Base* Div(const Base& right) const override;
     Base* Div(const Scalar& left) const override;
     Base* Div(const Matrix& left) const override;
+=======
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
+>>>>>>> Stashed changes
 
     double Data() const { return data; }
     void SetData(double v) { data = v; }
@@ -100,6 +161,21 @@ public:
 
 class RowVector : public Base {
     std::vector<double> data;
+<<<<<<< Updated upstream
+=======
+    friend class Scalar;
+    friend class ColVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const RowVector& left) const override;
+    Base* Minus(const RowVector& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
+>>>>>>> Stashed changes
 public:
     using Base::Plus;
     using Base::Minus;
@@ -114,6 +190,7 @@ public:
     int GetSize() const override;
     bool HasNumber(double number) const override;
 
+<<<<<<< Updated upstream
     Base* Plus(const Base& right) const override;
     Base* Plus(const RowVector& left) const override;
 
@@ -126,6 +203,12 @@ public:
     Base* Mult(const ColVector& left) const override;
 
     Base* Div(const Base& right) const override;
+=======
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
+>>>>>>> Stashed changes
 
     int Cols() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -135,6 +218,21 @@ public:
 
 class ColVector : public Base {
     std::vector<double> data;
+<<<<<<< Updated upstream
+=======
+    friend class Scalar;
+    friend class RowVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const ColVector& left) const override;
+    Base* Minus(const ColVector& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
+>>>>>>> Stashed changes
 public:
     using Base::Plus;
     using Base::Minus;
@@ -149,6 +247,7 @@ public:
     int GetSize() const override;
     bool HasNumber(double number) const override;
 
+<<<<<<< Updated upstream
     Base* Plus(const Base& right) const override;
     Base* Plus(const ColVector& left) const override;
 
@@ -161,6 +260,12 @@ public:
     Base* Mult(const ColVector& left) const override;
 
     Base* Div(const Base& right) const override;
+=======
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
+>>>>>>> Stashed changes
 
     int Rows() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -171,6 +276,21 @@ public:
 class Matrix : public Base {
     int rows, cols;
     std::vector<std::vector<double>> data;
+<<<<<<< Updated upstream
+=======
+    friend class Scalar;
+    friend class RowVector;
+    friend class ColVector;
+protected:
+    Base* Plus(const Matrix& left) const override;
+    Base* Minus(const Matrix& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
+>>>>>>> Stashed changes
 public:
     using Base::Plus;
     using Base::Minus;
@@ -185,6 +305,7 @@ public:
     int GetSize() const override;
     bool HasNumber(double number) const override;
 
+<<<<<<< Updated upstream
     Base* Plus(const Base& right) const override;
     Base* Plus(const Matrix& left) const override;
 
@@ -196,6 +317,12 @@ public:
     Base* Mult(const Matrix& left) const override;
 
     Base* Div(const Base& right) const override;
+=======
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
+>>>>>>> Stashed changes
 
     int Rows() const { return rows; }
     int Cols() const { return cols; }
