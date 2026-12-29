@@ -65,7 +65,7 @@ public:
     virtual Base* Plus(const Base& right) const = 0;
     virtual Base* Minus(const Base& right) const = 0;
     virtual Base* Mult(const Base& right) const = 0;
-    virtual Base* Div(const Base& right) const { (void)right; return nullptr; }
+    virtual Base* Div(const Base& right) const = 0;
 
     Base* operator+(const Base& right) const { return this->Plus(right); }
     Base* operator-(const Base& right) const { return this->Minus(right); }
@@ -139,6 +139,7 @@ public:
     Base* Plus(const Base& right) const override { return right.Plus(*this); }
     Base* Minus(const Base& right) const override { return right.Minus(*this); }
     Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Cols() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -170,6 +171,7 @@ public:
     Base* Plus(const Base& right) const override { return right.Plus(*this); }
     Base* Minus(const Base& right) const override { return right.Minus(*this); }
     Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Rows() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -200,6 +202,7 @@ public:
     Base* Plus(const Base& right) const override { return right.Plus(*this); }
     Base* Minus(const Base& right) const override { return right.Minus(*this); }
     Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Rows() const { return rows; }
     int Cols() const { return cols; }
