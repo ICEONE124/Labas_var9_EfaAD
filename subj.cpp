@@ -163,6 +163,18 @@ Base* RowVector::Mult(const ColVector& left) const {
     return res;
 }
 
+Base* RowVector::Mult(const Matrix& left) const {
+    if (left.Cols() != Cols()) return nullptr;
+    ColVector* res = new ColVector();
+    res->Resize(left.Rows());
+    for (int i = 0; i < left.Rows(); i++) {
+        double s = 0.0;
+        for (int j = 0; j < Cols(); j++) s += left.At(i, j) * At(j);
+        res->SetAt(i, s);
+    }
+    return res;
+}
+
 ColVector::ColVector() : Base() {}
 
 void ColVector::Input() {
@@ -224,6 +236,18 @@ Base* ColVector::Mult(const ColVector& left) const {
     return res;
 }
 
+Base* ColVector::Mult(const Matrix& left) const {
+    if (left.Cols() != Rows()) return nullptr;
+    ColVector* res = new ColVector();
+    res->Resize(left.Rows());
+    for (int i = 0; i < left.Rows(); i++) {
+        double s = 0.0;
+        for (int j = 0; j < Rows(); j++) s += left.At(i, j) * At(j);
+        res->SetAt(i, s);
+    }
+    return res;
+}
+
 Matrix::Matrix() : Base(), rows(0), cols(0) {}
 
 void Matrix::Input() {
@@ -272,6 +296,30 @@ Base* Matrix::Minus(const Matrix& left) const {
     for (int i = 0; i < rows; i++)
         for (int j = 0; j < cols; j++)
             res->SetAt(i, j, left.At(i, j) - At(i, j));
+    return res;
+}
+
+Base* Matrix::Mult(const RowVector& left) const {
+    if (left.Cols() != rows) return nullptr;
+    RowVector* res = new RowVector();
+    res->Resize(cols);
+    for (int j = 0; j < cols; j++) {
+        double s = 0.0;
+        for (int i = 0; i < rows; i++) s += left.At(i) * At(i, j);
+        res->SetAt(j, s);
+    }
+    return res;
+}
+
+Base* Matrix::Mult(const ColVector& left) const {
+    if (left.Rows() != rows) return nullptr;
+    RowVector* res = new RowVector();
+    res->Resize(cols);
+    for (int j = 0; j < cols; j++) {
+        double s = 0.0;
+        for (int i = 0; i < rows; i++) s += left.At(i) * At(i, j);
+        res->SetAt(j, s);
+    }
     return res;
 }
 

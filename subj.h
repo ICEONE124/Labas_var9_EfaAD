@@ -119,6 +119,7 @@ class RowVector : public Base {
     std::vector<double> data;
     friend class Scalar;
     friend class ColVector;
+    friend class Matrix;
 protected:
     Base* Plus(const RowVector& left) const override;
     Base* Minus(const RowVector& left) const override;
@@ -126,6 +127,7 @@ protected:
     Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
     Base* Mult(const RowVector& left) const override;
     Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
 
 public:
     RowVector();
@@ -151,6 +153,7 @@ class ColVector : public Base {
     std::vector<double> data;
     friend class Scalar;
     friend class RowVector;
+    friend class Matrix;
 protected:
     Base* Plus(const ColVector& left) const override;
     Base* Minus(const ColVector& left) const override;
@@ -158,6 +161,7 @@ protected:
     Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
     Base* Mult(const RowVector& left) const override;
     Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
 
 public:
     ColVector();
@@ -183,11 +187,15 @@ class Matrix : public Base {
     int rows, cols;
     std::vector<std::vector<double>> data;
     friend class Scalar;
+    friend class RowVector;
+    friend class ColVector;
 protected:
     Base* Plus(const Matrix& left) const override;
     Base* Minus(const Matrix& left) const override;
 
     Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
     Base* Mult(const Matrix& left) const override;
 
 public:
