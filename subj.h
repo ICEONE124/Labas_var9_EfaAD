@@ -67,6 +67,14 @@ public:
     virtual Base* Mult(const Base& right) const = 0;
     virtual Base* Div(const Base& right) const = 0;
 
+    Base* operator+(const Base& right) const { return this->Plus(right); }
+    Base* operator-(const Base& right) const { return this->Minus(right); }
+    Base* operator*(const Base& right) const { return this->Mult(right); }
+    Base* operator/(const Base& right) const { return this->Div(right); }
+
+    int operator>(const Base& r) const { return GetSize() > r.GetSize(); }
+    int operator==(double x) const { return HasNumber(x); }
+
     static Base* Create(TypeObjects type);
 };
 
@@ -220,6 +228,8 @@ public:
     void SortBySize();
     void SearchNumber(double number);
     void Math(int idx1, int idx2, ArithmeticOperations op);
+
+    Base& operator[](int i);
 };
 
 #endif

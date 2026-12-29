@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
 #include "subj.h"
 
 #define EPS 1e-9
@@ -345,6 +346,14 @@ Base* Base::Create(TypeObjects type) {
     }
 }
 
+Base& SubjList::operator[](int i) {
+    Item *item = GetItem(i);
+    if (item == nullptr) {
+        throw std::out_of_range("Индекс выходит за пределы списка");
+    }
+    return *static_cast<Base*>(item);
+}
+
 void SubjList::Print() {
     Item *item = Head();
     int i = 1;
@@ -356,26 +365,20 @@ void SubjList::Print() {
 }
 
 void SubjList::SortBySize() {
-    if (Head() == nullptr || Head() == Tail()) return;
     int n = Count();
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
-            Base *b1 = static_cast<Base*>(GetItem(j));
-            Base *b2 = static_cast<Base*>(GetItem(j + 1));
-            if (b1->GetSize() > b2->GetSize()) {
-                Item *tmp = Remove(j + 1);
-                Insert(tmp, j);
-            }
-        }
-    }
+    for (int i = 0; i < n - 1; i++)
+        for (int j = i + 1; j < n; j++)
+            if ((*this)[i] > (*this)[j])
+                Insert(Remove(j), i);
     std::cout << "Сортировка завершена.\n";
 }
 
 void SubjList::SearchNumber(double number) {
-    int found = 0, idx = 1;
-    for (Item *item = Head(); item != nullptr; item = item->Next(), idx++) {
-        if (static_cast<Base*>(item)->HasNumber(number)) {
-            std::cout << "Найдено в #" << idx << "\n";
+    int found = 0;
+    int n = Count();
+    for (int i = 0; i < n; i++) {
+        if ((*this)[i] == number) {
+            std::cout << "Найдено в #" << (i + 1) << "\n";
             found++;
         }
     }
@@ -383,26 +386,26 @@ void SubjList::SearchNumber(double number) {
 }
 
 void SubjList::Math(int idx1, int idx2, ArithmeticOperations op) {
-    Base *b1 = static_cast<Base*>(GetItem(idx1));
-    Base *b2 = static_cast<Base*>(GetItem(idx2));
-    if (b1 == nullptr || b2 == nullptr) {
+    try {
+        Base& left = (*this)[idx1];
+        Base& right = (*this)[idx2];
+
+        Base *res = nullptr;
+        switch (op) {
+            case OpPlus:     res = left + right; break;
+            case OpMinus:    res = left - right; break;
+            case OpMultiply: res = left * right; break;
+            case OpDivide:   res = left / right; break;
+            default: break;
+        }
+
+        if (res) {
+            Add(res);
+            std::cout << "Результат добавлен в конец списка.\n";
+        } else {
+            std::cout << "Операция невозможна для этих типов.\n";
+        }
+    } catch (const std::out_of_range&) {
         std::cout << "Элемент не найден.\n";
-        return;
-    }
-
-    Base *res = nullptr;
-    switch (op) {
-        case OpPlus:     res = b1->Plus(*b2);  break;
-        case OpMinus:    res = b1->Minus(*b2); break;
-        case OpMultiply: res = b1->Mult(*b2);  break;
-        case OpDivide:   res = b1->Div(*b2);   break;
-        default: break;
-    }
-
-    if (res) {
-        Add(res);
-        std::cout << "Результат добавлен в конец списка.\n";
-    } else {
-        std::cout << "Операция невозможна для этих типов.\n";
     }
 }
