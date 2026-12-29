@@ -20,41 +20,88 @@ enum ArithmeticOperations {
     OpDivide = 4
 };
 
+class Scalar;
+class RowVector;
+class ColVector;
+class Matrix;
+
 class Base : public Item {
+    friend class Scalar;
+    friend class RowVector;
+    friend class ColVector;
+    friend class Matrix;
 protected:
-    TypeObjects type;
+    virtual Base* Plus(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Plus(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Minus(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Minus(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Mult(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Mult(const Matrix& left) const { (void)left; return nullptr; }
+
+    virtual Base* Div(const Scalar& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const RowVector& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const ColVector& left) const { (void)left; return nullptr; }
+    virtual Base* Div(const Matrix& left) const { (void)left; return nullptr; }
+
 public:
-    Base(TypeObjects t) : type(t) {}
+    Base() {}
     virtual ~Base() {}
 
-    TypeObjects Type() const { return type; }
+    virtual TypeObjects Type() const = 0;
 
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    virtual void Input() = 0;
+    virtual void Print() const = 0;
+    virtual int GetSize() const = 0;
+    virtual bool HasNumber(double number) const = 0;
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    virtual Base* Plus(const Base& right) const = 0;
+    virtual Base* Minus(const Base& right) const = 0;
+    virtual Base* Mult(const Base& right) const = 0;
+    virtual Base* Div(const Base& right) const = 0;
 
     static Base* Create(TypeObjects type);
 };
 
 class Scalar : public Base {
     double data;
+    friend class RowVector;
+    friend class ColVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const Scalar& left) const override;
+    Base* Minus(const Scalar& left) const override;
+
+    Base* Mult(const Scalar& left) const override;
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
+    Base* Div(const Scalar& left) const override;
+    Base* Div(const RowVector& left) const override;
+    Base* Div(const ColVector& left) const override;
+    Base* Div(const Matrix& left) const override;
+
 public:
     Scalar();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeScalar; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() const override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     double Data() const { return data; }
     void SetData(double v) { data = v; }
@@ -62,17 +109,31 @@ public:
 
 class RowVector : public Base {
     std::vector<double> data;
+    friend class Scalar;
+    friend class ColVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const RowVector& left) const override;
+    Base* Minus(const RowVector& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
 public:
     RowVector();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeRowVector; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() const override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Cols() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -82,17 +143,31 @@ public:
 
 class ColVector : public Base {
     std::vector<double> data;
+    friend class Scalar;
+    friend class RowVector;
+    friend class Matrix;
+protected:
+    Base* Plus(const ColVector& left) const override;
+    Base* Minus(const ColVector& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
 public:
     ColVector();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeColVector; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() const override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Rows() const { return (int)data.size(); }
     double At(int i) const { return data[i]; }
@@ -103,17 +178,31 @@ public:
 class Matrix : public Base {
     int rows, cols;
     std::vector<std::vector<double>> data;
+    friend class Scalar;
+    friend class RowVector;
+    friend class ColVector;
+protected:
+    Base* Plus(const Matrix& left) const override;
+    Base* Minus(const Matrix& left) const override;
+
+    Base* Mult(const Scalar& left) const override { return left.Mult(*this); }
+    Base* Mult(const RowVector& left) const override;
+    Base* Mult(const ColVector& left) const override;
+    Base* Mult(const Matrix& left) const override;
+
 public:
     Matrix();
-    void Input();
-    void Print();
-    int GetSize() const;
-    bool HasNumber(double number) const;
+    TypeObjects Type() const override { return TypeMatrix; }
 
-    Base* Plus(const Base* b);
-    Base* Minus(const Base* b);
-    Base* Mult(const Base* b);
-    Base* Div(const Base* b);
+    void Input() override;
+    void Print() const override;
+    int GetSize() const override;
+    bool HasNumber(double number) const override;
+
+    Base* Plus(const Base& right) const override { return right.Plus(*this); }
+    Base* Minus(const Base& right) const override { return right.Minus(*this); }
+    Base* Mult(const Base& right) const override { return right.Mult(*this); }
+    Base* Div(const Base& right) const override { return right.Div(*this); }
 
     int Rows() const { return rows; }
     int Cols() const { return cols; }
